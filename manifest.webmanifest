@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "拾知 ZhiNote · 传感器期末复习",
+  "name": "拾知 ZhiNote · 期末复习",
   "short_name": "拾知",
   "lang": "zh-CN",
-  "description": "288题公开复习题库",
+  "description": "三门课程 · 681 道题公开复习题库",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

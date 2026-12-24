@@ -46,7 +46,7 @@ function startExam(){
 function getAnswer(q){return mode==="exam"?state.exam?.answers[q.id]:state.answers[q.id]}
 function choose(q,value){if(mode==="exam"){if(state.exam.submitted)return;state.exam.answers[q.id]=value}else{state.answers[q.id]=value;revealed=false}save();if(q.type!=="fill")render()}
 function record(q,ok){if(!q.answer||ok===null)return;state.records[q.id]={last:ok?"right":"wrong",at:Date.now()};save()}
-function check(){const q=current();if(!q)return;const v=getAnswer(q);revealed=true;const c=correct(q,v);if(c!==null&&q.type!=="fill")record(q,c);if(q.type==="fill"&&c===true)record(q,true);render()}
+function check(){const q=current();if(!q)return;const v=getAnswer(q);revealed=true;const c=correct(q,v);if(mode!=="exam"){if(c!==null&&q.type!=="fill")record(q,c);if(q.type==="fill"&&c===true)record(q,true)}render()}
 function move(i){if(!pool.length)return;index=Math.max(0,Math.min(i,pool.length-1));if(mode==="exam")state.exam.index=index;else state.current=current().id;revealed=false;save();render();window.scrollTo({top:0,behavior:"instant"})}
 function submit(){if(!state.exam||state.exam.submitted)return;const n=pool.filter(q=>String(getAnswer(q)??"").trim()).length;if(!confirm("已作答 "+n+" / "+pool.length+" 题。确认交卷并锁定答卷？"))return;state.exam.submitted=true;state.exam.ended=Date.now();for(const q of pool){const c=correct(q,getAnswer(q));if(c!==null)record(q,c)}save();revealed=false;render()}
 function showImage(q){const raw=images[q.id];if(!raw){alert("原题图片加载失败，请刷新页面重试。");return}$("pictureImage").src="data:image/png;base64,"+raw;const d=$("picture");if(d.showModal)d.showModal();else d.setAttribute("open","")}
@@ -80,7 +80,7 @@ function render(){
   const t=el("textarea",undefined,"textarea");t.placeholder="输入答案（多空用分号隔开）";t.value=value||"";t.disabled=locked;t.setAttribute("aria-label","填空答案");t.addEventListener("input",()=>choose(q,t.value));card.append(t)
  }else{
   const opts=el("div",undefined,"options");
-  for(const o of q.options){const btn=b("",()=>choose(q,o.key),"option"+(value===o.key?" selected":""));btn.disabled=locked;btn.setAttribute("aria-pressed",String(value===o.key));btn.append(el("b",o.key),el("span",o.text));if((revealed||locked)&&q.answer){if(q.key===o.key)btn.classList.add("good");else if(value===o.key)btn.classList.add("bad")}opts.append(btn)}
+  for(const o of q.options){const btn=b("",()=>choose(q,o.key),"option"+(value===o.key?" selected":""));btn.disabled=locked;btn.setAttribute("aria-pressed",String(value===o.key));btn.append(el("b",o.key),el("span",o.text));if(revealed&&q.answer){if(q.key===o.key)btn.classList.add("good");else if(value===o.key)btn.classList.add("bad")}opts.append(btn)}
   card.append(opts)
  }
  const mayReveal=mode!=="exam"||locked;
